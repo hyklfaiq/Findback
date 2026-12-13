@@ -30,44 +30,20 @@ class AboutScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     // Logo placeholder
-                    Container(
-                      width: 72,
-                      height: 72,
-                      decoration: BoxDecoration(
-                        color: colorScheme.primaryContainer,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Icon(
-                        Icons.search,
-                        size: 40,
-                        color: colorScheme.onPrimaryContainer,
-                      ),
+                   Image.asset(
+                      'assets/findback_logo.png',
+                      width: 100,
+                      height: 100,
+                      fit: BoxFit.contain,
                     ),
-
-                    const SizedBox(height: 12),
-
-                    Text(
-                      'FindBack',
-                      style: Theme.of(context)
-                          .textTheme
-                          .headlineSmall
-                          ?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: colorScheme.primary,
-                          ),
-                    ),
-
-                    const SizedBox(height: 12),
+                    const SizedBox(width: 10),
 
                     const Text(
                       'A campus notice board for lost glasses, '
                       'keys and student IDs. Every report moves '
                       'from Lost to Found to Returned.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 14,
-                        height: 1.5,
-                      ),
+                      style: TextStyle(fontSize: 14, height: 1.5),
                     ),
 
                     const SizedBox(height: 20),
@@ -102,12 +78,8 @@ class AboutScreen extends StatelessWidget {
                   children: [
                     Text(
                       'Team',
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleLarge
-                          ?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
+                      style: Theme.of(context).textTheme.titleLarge
+                          ?.copyWith(fontWeight: FontWeight.bold),
                     ),
 
                     const SizedBox(height: 12),
@@ -156,9 +128,7 @@ class AboutScreen extends StatelessWidget {
             Text(
               'CSCI 4311 – Mobile Application Development',
               textAlign: TextAlign.center,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
+              style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(fontWeight: FontWeight.bold),
             ),
 
@@ -224,9 +194,7 @@ class _TeamMember extends StatelessWidget {
             foregroundColor: colorScheme.onPrimaryContainer,
             child: Text(
               initial,
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
 
@@ -256,10 +224,7 @@ class _TeamMember extends StatelessWidget {
 
                 const SizedBox(height: 4),
 
-                Text(
-                  role,
-                  style: const TextStyle(fontSize: 13),
-                ),
+                Text(role, style: const TextStyle(fontSize: 13)),
               ],
             ),
           ),

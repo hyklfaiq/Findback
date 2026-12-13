@@ -86,7 +86,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
       );
   }
 
-  // Open the form and put the new item at the top of the list
+  // pen the form and put the new item at the top of the list
   Future<void> _addItem() async {
     final newItem = await Navigator.push<Item>(
       context,
@@ -244,15 +244,11 @@ class _ItemsScreenState extends State<ItemsScreen> {
       appBar: AppBar(
         title: Row(
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              //logo placeholder
-              child: const Icon(Icons.search, size: 22),
+           Image.asset(
+              'assets/findback_logo.png',
+              width: 56,
+              height: 56,
+              fit: BoxFit.contain,
             ),
             const SizedBox(width: 10),
             const Text(
@@ -355,7 +351,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
             child: shown.isEmpty
                 ? const Center(child: Text('No items found'))
                 : ListView.builder(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    padding: const EdgeInsets.fromLTRB(0, 8, 0, 90),  
                     itemCount: shown.length,
                     itemBuilder: (context, index) {
                       final item = shown[index];
