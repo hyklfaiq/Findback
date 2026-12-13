@@ -16,8 +16,6 @@ class ItemsScreen extends StatefulWidget {
 class _ItemsScreenState extends State<ItemsScreen> {
   String _selectedFilter = 'All';
   String _searchQuery = '';
-
-  // late List<Item> _items;
   List<Item> _items = [];
   bool _isLoading = true;
   bool _loadFailed = false;
@@ -25,7 +23,6 @@ class _ItemsScreenState extends State<ItemsScreen> {
   @override
   void initState() {
     super.initState();
-    // _items = List.of(sampleItems);
     _loadItems();
   }
 
@@ -89,7 +86,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
       );
   }
 
-  // Add: open the form and put the new item at the top of the list
+  // Open the form and put the new item at the top of the list
   Future<void> _addItem() async {
     final newItem = await Navigator.push<Item>(
       context,
@@ -108,76 +105,57 @@ class _ItemsScreenState extends State<ItemsScreen> {
     }
   }
 
-  // Open the detail screen, which hands back an updated or deleted result
-// Open the detail screen, which hands back an updated or deleted result
-Future<void> _openItem(Item item) async {
-  final result = await Navigator.push<ItemDetailResult>(
-    context,
-    MaterialPageRoute(builder: (_) => ItemDetailScreen(item: item)),
-  );
-
-  if (result == null || !mounted) return;
-
-  final index = _items.indexOf(item);
-  if (index == -1) return;
-
-  // Delete item from detail screen
-  if (result.isDeleted) {
-    setState(() => _items.removeAt(index));
-
-    final saved = await _saveItems();
-
-    if (!mounted || !saved) return;
-
-    _showMessage(
-      '${item.name} deleted (${result.deleteReason})',
-      action: SnackBarAction(
-        label: 'Undo',
-        onPressed: () async {
-          if (!mounted) return;
-
-          setState(() {
-            _items.insert(index.clamp(0, _items.length), item);
-          });
-
-          await _saveItems();
-        },
-      ),
+  // Open the detail screen, which could hands back an updated or deleted result
+  Future<void> _openItem(Item item) async {
+    final result = await Navigator.push<ItemDetailResult>(
+      context,
+      MaterialPageRoute(builder: (_) => ItemDetailScreen(item: item)),
     );
 
-    return;
-  }
+    if (result == null || !mounted) return;
 
-  // Edit item or update its status
-  if (result.updatedItem != null) {
-    setState(() => _items[index] = result.updatedItem!);
+    final index = _items.indexOf(item);
+    if (index == -1) return;
 
-    final saved = await _saveItems();
+    // Removes an item when deletion is requested from the detail screen
+    if (result.isDeleted) {
+      setState(() => _items.removeAt(index));
 
-    if (mounted && saved) {
-      _showMessage('Changes saved');
+      final saved = await _saveItems();
+
+      if (!mounted || !saved) return;
+
+      _showMessage(
+        '${item.name} deleted (${result.deleteReason})',
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () async {
+            if (!mounted) return;
+
+            setState(() {
+              _items.insert(index.clamp(0, _items.length), item);
+            });
+
+            await _saveItems();
+          },
+        ),
+      );
+
+      return;
+    }
+
+    //  Replaces the old item list with the updated version and saves the changes
+    if (result.updatedItem != null) {
+      setState(() => _items[index] = result.updatedItem!);
+
+      final saved = await _saveItems();
+
+      if (mounted && saved) {
+        _showMessage('Changes saved');
+      }
     }
   }
-}
 
-  // E4: swipe to delete, with Undo
-  // void _deleteItem(Item item) {
-  //   final index = _items.indexOf(item);
-  //   if (index == -1) return;
-
-  //   setState(() => _items.removeAt(index));
-
-  //   _showMessage(
-  //     '${item.name} deleted',
-  //     action: SnackBarAction(
-  //       label: 'Undo',
-  //       onPressed: () {
-  //         // Put it back where it was
-  //         setState(() => _items.insert(index.clamp(0, _items.length), item));
-  //       },
-  //     ),
-  //   );
-  // }
   Future<void> _deleteItem(Item item) async {
     final index = _items.indexOf(item);
     if (index == -1) return;
@@ -372,7 +350,7 @@ Future<void> _openItem(Item item) async {
               ],
             ),
           ),
-          // Items list with temporary status badge using chip
+          // Items list with reusable status badge
           Expanded(
             child: shown.isEmpty
                 ? const Center(child: Text('No items found'))
@@ -383,7 +361,6 @@ Future<void> _openItem(Item item) async {
                       final item = shown[index];
 
                       return Dismissible(
-                        // Each Item object is unique, so it can be the key
                         key: ObjectKey(item),
                         direction: DismissDirection.endToStart,
                         onDismissed: (_) => _deleteItem(item),

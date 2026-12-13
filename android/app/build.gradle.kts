@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "edu.iium.campus_buddy_kict"
+    namespace = "edu.iium.findback"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "edu.iium.campus_buddy_kict"
+        applicationId = "edu.iium.findback"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

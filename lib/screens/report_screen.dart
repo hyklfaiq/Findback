@@ -45,7 +45,7 @@ class _ReportScreenState extends State<ReportScreen> {
 
     final item = widget.item;
     if (item != null) {
-      // pre-fill the form when editing
+  // pre-fill the form when editing
       _nameCtrl.text = item.name;
       _descriptionCtrl.text = item.description;
       _locationCtrl.text = item.location;
