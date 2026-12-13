@@ -1,5 +1,8 @@
-
-# FindBack – Campus Lost & Found
+<p align="center">
+  <img src="assets/findback_logo.png" width="120" alt="FindBack Logo">
+</p>
+   
+<h1 align="center">FindBack – Campus Lost & Found</h1>
 
 ## Project Overview
 
