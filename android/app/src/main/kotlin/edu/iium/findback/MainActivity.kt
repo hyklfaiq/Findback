@@ -1,4 +1,4 @@
-package edu.iium.campus_buddy_kict
+package edu.iium.findback
 
 import io.flutter.embedding.android.FlutterActivity
 

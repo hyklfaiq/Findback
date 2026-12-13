@@ -10,7 +10,7 @@
         </intent>
     </queries>
     <application
-        android:label="campus_buddy_kict"
+        android:label="findback"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
