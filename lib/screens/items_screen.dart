@@ -3,6 +3,7 @@ import 'package:findback/models/item.dart';
 import 'package:findback/screens/item_detail_screen.dart';
 import 'package:findback/screens/report_screen.dart';
 import 'package:findback/services/item_storage.dart';
+import 'package:findback/widgets/delete_reason_dialog.dart';
 import 'package:findback/widgets/status_badge.dart';
 import 'package:flutter/material.dart';
 
@@ -117,30 +118,14 @@ class _ItemsScreenState extends State<ItemsScreen> {
     final index = _items.indexOf(item);
     if (index == -1) return;
 
-    // Removes an item when deletion is requested from the detail screen
+    // Delete button in the detail screen: same steps as swipe to delete
     if (result.isDeleted) {
-      setState(() => _items.removeAt(index));
-
-      final saved = await _saveItems();
-
-      if (!mounted || !saved) return;
-
-      _showMessage(
-        '${item.name} deleted (${result.deleteReason})',
-        action: SnackBarAction(
-          label: 'Undo',
-          onPressed: () async {
-            if (!mounted) return;
-
-            setState(() {
-              _items.insert(index.clamp(0, _items.length), item);
-            });
-
-            await _saveItems();
-          },
-        ),
+      await _deleteItem(
+        item,
+        result.deleteReason!,
+        // Undo brings back the latest version, including any edits
+        restoreAs: result.updatedItem,
       );
-
       return;
     }
 
@@ -156,9 +141,25 @@ class _ItemsScreenState extends State<ItemsScreen> {
     }
   }
 
-  Future<void> _deleteItem(Item item) async {
+  // Reasons picked in the swipe dialog, waiting for the swipe to finish
+  final Map<Item, String> _swipeReasons = {};
+
+  // Swipe to delete: ask for a reason first. Cancel slides the item back.
+  Future<bool> _confirmSwipeDelete(Item item) async {
+    final reason = await showDeleteReasonDialog(context, item.name);
+    if (reason == null) return false;
+
+    _swipeReasons[item] = reason;
+    return true;
+  }
+
+  // The one delete procedure, used by both swipe and the detail screen:
+  // remove, save, then show the reason with Undo
+  Future<void> _deleteItem(Item item, String reason, {Item? restoreAs}) async {
     final index = _items.indexOf(item);
     if (index == -1) return;
+
+    final restored = restoreAs ?? item;
 
     setState(() => _items.removeAt(index));
 
@@ -167,12 +168,14 @@ class _ItemsScreenState extends State<ItemsScreen> {
     if (!mounted || !saved) return;
 
     _showMessage(
-      '${item.name} deleted',
+      '${restored.name} deleted ($reason)',
       action: SnackBarAction(
         label: 'Undo',
         onPressed: () async {
+          if (!mounted) return;
+
           setState(() {
-            _items.insert(index.clamp(0, _items.length), item);
+            _items.insert(index.clamp(0, _items.length), restored);
           });
 
           await _saveItems();
@@ -359,7 +362,11 @@ class _ItemsScreenState extends State<ItemsScreen> {
                       return Dismissible(
                         key: ObjectKey(item),
                         direction: DismissDirection.endToStart,
-                        onDismissed: (_) => _deleteItem(item),
+                        confirmDismiss: (_) => _confirmSwipeDelete(item),
+                        onDismissed: (_) => _deleteItem(
+                          item,
+                          _swipeReasons.remove(item) ?? 'No reason',
+                        ),
                         background: Container(
                           color: Theme.of(context).colorScheme.error,
                           alignment: Alignment.centerRight,

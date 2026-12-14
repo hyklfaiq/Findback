@@ -1,5 +1,6 @@
 import 'package:findback/models/item.dart';
 import 'package:findback/screens/report_screen.dart';
+import 'package:findback/widgets/delete_reason_dialog.dart';
 import 'package:findback/widgets/status_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,7 +11,9 @@ class ItemDetailResult {
   final String? deleteReason;
 
   const ItemDetailResult.updated(this.updatedItem) : deleteReason = null;
-  const ItemDetailResult.deleted(this.deleteReason) : updatedItem = null;
+
+  // updatedItem is the latest version, so Undo brings back any edits too
+  const ItemDetailResult.deleted(this.deleteReason, this.updatedItem);
 
   bool get isDeleted => deleteReason != null;
 }
@@ -25,13 +28,6 @@ class ItemDetailScreen extends StatefulWidget {
 }
 
 class _ItemDetailScreenState extends State<ItemDetailScreen> {
-  static const _deleteReasons = [
-    'Item already found / returned',
-    'Duplicate report',
-    'Posted by mistake',
-    'Other (please specify)',
-  ];
-
   late Item _item;
   bool _hasChanges = false;
 
@@ -151,140 +147,13 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
     _showSnack('Report updated');
   }
 
-  // Delete confirmation dialog with reason selection
+  // Delete confirmation dialog with reason selection (shared with swipe)
   Future<void> _confirmDelete() async {
-    String? selectedReason;
-    String customReason = '';
-
-    final finalReason = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            final isOther = selectedReason == 'Other (please specify)';
-            final isFoundReason =
-                selectedReason == 'Item already found / returned';
-            final canDelete =
-                selectedReason != null &&
-                (!isOther || customReason.trim().isNotEmpty);
-
-            return AlertDialog(
-              title: const Text('Delete Report'),
-              content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Why are you deleting "${_item.name}"?',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                    const SizedBox(height: 12),
-
-                    // Reason options
-                    ..._deleteReasons.map((reason) {
-                      final isSelected = selectedReason == reason;
-                      return InkWell(
-                        borderRadius: BorderRadius.circular(8),
-                        onTap: () {
-                          setDialogState(() => selectedReason = reason);
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: Row(
-                            children: [
-                              Icon(
-                                isSelected
-                                    ? Icons.radio_button_checked
-                                    : Icons.radio_button_unchecked,
-                                size: 20,
-                                color: isSelected
-                                    ? Theme.of(context).colorScheme.primary
-                                    : Colors.grey.shade600,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  reason,
-                                  style: TextStyle(
-                                    fontWeight: isSelected
-                                        ? FontWeight.w600
-                                        : FontWeight.normal,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }),
-
-                    // Helpful tip if user says item was found/returned
-                    if (isFoundReason)
-                      Container(
-                        margin: const EdgeInsets.only(top: 8),
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.primaryContainer
-                              .withValues(alpha: 0.4),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Text(
-                          'Tip: You can also use "Mark as Returned" to keep this item in campus stats.',
-                          style: TextStyle(fontSize: 12),
-                        ),
-                      ),
-
-                    // Custom reason field when "Other" is picked
-                    if (isOther)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 10),
-                        child: TextField(
-                          autofocus: true,
-                          onChanged: (value) {
-                            setDialogState(() => customReason = value);
-                          },
-                          decoration: const InputDecoration(
-                            hintText: 'Enter your reason...',
-                            border: OutlineInputBorder(),
-                            isDense: true,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('Cancel'),
-                ),
-                FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.error,
-                    foregroundColor: Theme.of(context).colorScheme.onError,
-                  ),
-                  onPressed: canDelete
-                      ? () {
-                          final reasonText = isOther
-                              ? customReason.trim()
-                              : selectedReason!;
-                          Navigator.pop(dialogContext, reasonText);
-                        }
-                      : null,
-                  child: const Text('Confirm Delete'),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
-
-    if (finalReason == null || !mounted) return;
+    final reason = await showDeleteReasonDialog(context, _item.name);
+    if (reason == null || !mounted) return;
 
     // Pop back to ItemsScreen with the delete result & reason
-    Navigator.pop(context, ItemDetailResult.deleted(finalReason));
+    Navigator.pop(context, ItemDetailResult.deleted(reason, _item));
   }
 
   @override
