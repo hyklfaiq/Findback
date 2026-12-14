@@ -87,7 +87,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
       );
   }
 
-  // pen the form and put the new item at the top of the list
+  // Open the form and put the new item at the top of the list
   Future<void> _addItem() async {
     final newItem = await Navigator.push<Item>(
       context,
@@ -118,7 +118,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
     final index = _items.indexOf(item);
     if (index == -1) return;
 
-    // Delete button in the detail screen: same steps as swipe to delete
+    // If the item was deleted in the detail screen, remove it from the list and show the reason with Undo
     if (result.isDeleted) {
       await _deleteItem(
         item,
@@ -141,10 +141,10 @@ class _ItemsScreenState extends State<ItemsScreen> {
     }
   }
 
-  // Reasons picked in the swipe dialog, waiting for the swipe to finish
+  // Keep track of the deletion reason for each item being swiped
   final Map<Item, String> _swipeReasons = {};
 
-  // Swipe to delete: ask for a reason first. Cancel slides the item back.
+  // Ask for a deletion reason before allowing the swipe
   Future<bool> _confirmSwipeDelete(Item item) async {
     final reason = await showDeleteReasonDialog(context, item.name);
     if (reason == null) return false;
@@ -153,8 +153,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
     return true;
   }
 
-  // The one delete procedure, used by both swipe and the detail screen:
-  // remove, save, then show the reason with Undo
+  // Remove the item from the list and show a SnackBar with an Undo button
   Future<void> _deleteItem(Item item, String reason, {Item? restoreAs}) async {
     final index = _items.indexOf(item);
     if (index == -1) return;
@@ -247,7 +246,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
       appBar: AppBar(
         title: Row(
           children: [
-           Image.asset(
+            Image.asset(
               'assets/findback_logo.png',
               width: 56,
               height: 56,
@@ -354,7 +353,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
             child: shown.isEmpty
                 ? const Center(child: Text('No items found'))
                 : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(0, 8, 0, 90),  
+                    padding: const EdgeInsets.fromLTRB(0, 8, 0, 90),
                     itemCount: shown.length,
                     itemBuilder: (context, index) {
                       final item = shown[index];
@@ -363,10 +362,8 @@ class _ItemsScreenState extends State<ItemsScreen> {
                         key: ObjectKey(item),
                         direction: DismissDirection.endToStart,
                         confirmDismiss: (_) => _confirmSwipeDelete(item),
-                        onDismissed: (_) => _deleteItem(
-                          item,
-                          _swipeReasons.remove(item) ?? 'No reason',
-                        ),
+                        onDismissed: (_) =>
+                            _deleteItem(item, _swipeReasons.remove(item)!),
                         background: Container(
                           color: Theme.of(context).colorScheme.error,
                           alignment: Alignment.centerRight,
