@@ -169,6 +169,7 @@ lib/
 │   └── item_storage.dart
 ├── widgets/
 │   └── status_badge.dart
+│   └── delete_reason_dialog.dart
 ├── main.dart
 └── shell_screen.dart
 ```
