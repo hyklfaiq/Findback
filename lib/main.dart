@@ -12,7 +12,7 @@ class CampusBuddyKictApp extends StatelessWidget {
       title: 'FindBack',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.teal,
+          seedColor: const Color.fromARGB(255, 65, 12, 116),
           surface: Colors.white,
         ),
         scaffoldBackgroundColor: Colors.white,
