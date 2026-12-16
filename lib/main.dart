@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:findback/shell_screen.dart';
 
-void main() => runApp(const CampusBuddyKictApp());
+void main() => runApp(const Findback());
 
-class CampusBuddyKictApp extends StatelessWidget {
-  const CampusBuddyKictApp({super.key});
+class Findback extends StatelessWidget {
+  const Findback({super.key});
 
   @override
   Widget build(BuildContext context) {

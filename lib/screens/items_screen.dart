@@ -224,9 +224,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
     // Statistics
     final lostItems = _items.where((item) => item.status == 'Lost').length;
     final foundItems = _items.where((item) => item.status == 'Found').length;
-    final returnedItems = _items
-        .where((item) => item.status == 'Returned')
-        .length;
+    final returnedItems = _items.where((item) => item.status == 'Returned').length;
 
     // Search and filter
     final shown = _items.where((item) {
