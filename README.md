@@ -80,7 +80,7 @@ Ensure that an Android emulator or a physical device is connected before running
 
 | Member | Built |
 |---|---|
-| **Muhammad Hannan bin Rozlan (2319717)** | Implemented the ItemStorage service using SharedPreferences; JSON serialization and deserialization; CRUD, status update and Undo persistence integration; Profile screen with editing, validation and local persistence; About screen ; E6 full item details clipboard; merge conflict resolution, README documentation. |
+| **Muhammad Hannan bin Rozlan (2319717)** | Implemented the ItemStorage service using SharedPreferences, JSON serialization and deserialization, CRUD, status update and Undo persistence integration, Profile screen with editing, validation and local persistence, About screen , E6 full item details clipboard, merge conflict resolution, README documentation. |
 | **Muhammad Haikal Faiq bin Hairulhuda (2318463)** | Established the Git repository; implemented the Item model and sample data, Items screen, bottom navigation, Navigator routes, search functionality, status filter chips and E3 statistics card. |
 | **Muhammad Harith Syafi bin Jasmi (2313387)** | Implemented the Item Details screen, status transitions, confirmation dialogs, deletion with reason selection, visual status timeline, reusable StatusBadge widget and E6 Copy Contact functionality. |
 | **Muhammad Mirza Aqashah bin Abdul Razak (2319639)** | Implemented the Add/Edit Item form, form validation, date picker, status dropdown and E4 swipe-to-delete with Undo SnackBar. |
