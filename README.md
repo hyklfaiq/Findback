@@ -38,7 +38,7 @@ Ensure that an Android emulator or a physical device is connected before running
 | Muhammad Hannan Rozlan | Local persistence, CRUD persistence integration, Profile screen, About screen and Copy Item Details | [Watch video](https://youtu.be/CyWpHO78Udo) |
 | Muhammad Haikal Faiq | Items screen, navigation, search, filtering and statistics card | [Watch video](https://youtu.be/LhDLmIkC_Lw) |
 | Muhammad Harith Syafi | Item Details screen, status transitions, deletion confirmation and Copy Contact | [Watch video](https://youtu.be/h_E26Rp1bug) |
-| Muhammad Mirza Aqashah | Add/Edit Item form, validation, swipe-to-delete and Undo | [Watch video](YOUTUBE_LINK) |
+| Muhammad Mirza Aqashah | Add/Edit Item form, validation, swipe-to-delete and Undo | [Watch video](https://youtu.be/KGHWnLkRakk) |
 
 ## Features checklist
 
